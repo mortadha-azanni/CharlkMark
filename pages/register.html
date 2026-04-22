@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChalkMark - Register</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/auth.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header glass-panel">
+            <a href="../index.html" class="brand">
+                <h1>ChalkMark</h1>
+                <span class="badge">V2</span>
+            </a>
+        </header>
+
+        <main class="auth-container">
+            <div class="auth-card glass-panel">
+                <h2>Create Account</h2>
+                <p>Start organizing your blackboard notes.</p>
+                
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label for="name">Username</label>
+                        <input type="text" id="name" required placeholder="JaneDoe123">
+                    </div>
+                    <div class="form-group" style="margin-top: 1rem;">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" required placeholder="you@example.com">
+                    </div>
+                    <div class="form-group" style="margin-top: 1rem;">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" required placeholder="••••••••">
+                    </div>
+                    <div id="registerError" style="color: #ff4d4d; margin-top: 1rem; font-size: 0.9rem; display: none;"></div>
+                    
+                    <button type="submit" id="btnSubmit" class="btn btn-accent full-width" style="margin-top: 1.5rem;">
+                        Create Account
+                    </button>
+                </form>
+
+                <div class="auth-footer">
+                    Already have an account? <a href="login.html">Login</a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const errDiv = document.getElementById('registerError');
+            const submitBtn = document.getElementById('btnSubmit');
+            
+            errDiv.style.display = 'none';
+            submitBtn.innerText = 'Creating Account...';
+            submitBtn.disabled = true;
+            
+            try {
+                const res = await fetch('../api/auth/register.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password })
+                });
+                const data = await res.json();
+                
+                if (data.success) {
+                    window.location.href = 'editor.html';
+                } else {
+                    errDiv.innerText = data.error || 'Failed to register.';
+                    errDiv.style.display = 'block';
+                }
+            } catch (err) {
+                errDiv.innerText = 'Network error. Please try again.';
+                errDiv.style.display = 'block';
+            } finally {
+                submitBtn.innerText = 'Create Account';
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
